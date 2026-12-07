@@ -18,7 +18,7 @@ button:disabled{opacity:.45}
 button.sec{background:none;color:var(--tx);border:1px solid var(--ln)}
 button.pel{background:var(--no);color:#2a0710}
 .caja{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-top:12px}
-input{width:100%;background:#0c0b11;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:8px;font:inherit}
+input,textarea,select{width:100%;background:#0c0b11;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:8px;font:inherit}
 form button{width:100%;margin-top:12px}
 #aviso{min-height:1.3em;margin-top:10px;color:#ffd166}
 .saldo{margin-top:22px}.saldo small{display:block}
@@ -55,6 +55,15 @@ button.cto{display:block;width:100%;text-align:left;background:none;color:var(--
 .sel{background:#1c1925;border-radius:10px;padding-left:8px;padding-right:8px;margin:0 -8px}
 #lista .mov{cursor:pointer}
 .pie{text-align:center;margin-top:24px}
+.av{border-radius:50%;background:#241f2e;display:flex;align-items:center;justify-content:center;font-weight:700;overflow:hidden;flex:none;cursor:pointer}
+.av img{width:100%;height:100%;object-fit:cover}
+.msg{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
+.msg .burb{margin:0;max-width:none;flex:1}
+.pill{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:99px;margin-left:6px}
+.rol-Miembro{background:#1f1c28;color:var(--mu)}.rol-VIP{background:#4a3b12;color:#ffd166}.rol-Admin{background:#4a1a31;color:var(--ac)}.rol-Co-Admin{background:#2a2250;color:#b9a8ff}
+#hoja{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center}
+.hojaIn{width:100%;max-width:440px;background:var(--sf);border:1px solid var(--ln);border-radius:20px 20px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+textarea{resize:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -73,7 +82,7 @@ button.cto{display:block;width:100%;text-align:left;background:none;color:var(--
 
 <header>
   <div><div class="marca"><svg class="ic"><use href="#i-gato"/></svg>MewCoin</div><small id="usuario"></small></div>
-  <button class="sec" id="login">Entrar con Google</button>
+  <div class="fila"><div id="miAv" hidden></div><button class="sec" id="login">Entrar con Google</button></div>
 </header>
 <div id="aviso"></div>
 
@@ -114,11 +123,28 @@ button.cto{display:block;width:100%;text-align:left;background:none;color:var(--
         <div class="caja" id="contactos"></div>
       </div>
       <div id="hiloP" hidden>
-        <div class="fila" style="margin-top:12px;justify-content:flex-start"><button class="sec" id="atras" aria-label="Volver" style="padding:8px 10px"><svg class="ic"><use href="#i-back"/></svg></button><b id="conQuien"></b></div>
+        <div class="fila" style="margin-top:12px;justify-content:flex-start"><button class="sec" id="atras" aria-label="Volver" style="padding:8px 10px"><svg class="ic"><use href="#i-back"/></svg></button><div id="conQuien" class="fila" style="gap:8px;justify-content:flex-start"></div></div>
         <div class="caja hilo" id="msgsP"></div>
         <form class="redactar" id="formP"><input id="txtP" maxlength="300" placeholder="Escribe un mensaje" autocomplete="off"><button aria-label="Enviar"><svg class="ic" style="stroke:#1a0b13"><use href="#i-send"/></svg></button></form>
       </div>
     </div>
+  </section>
+
+  <section id="perfil" hidden>
+    <form class="caja" id="formPerfil">
+      <div class="fila" style="justify-content:flex-start;gap:14px"><div id="pFoto"></div>
+        <div><button type="button" class="sec" id="btnFoto" style="width:auto;margin:0">Cambiar foto</button><input type="file" id="archivo" accept="image/*" hidden></div></div>
+      <small style="display:block;margin-top:14px">Nombre de usuario</small>
+      <input id="pUser" placeholder="@pepito" maxlength="21" autocapitalize="none" autocomplete="off" required>
+      <small style="display:block;margin-top:14px">Color de tu nombre</small>
+      <input id="pColor" type="color" value="#f08db4" style="height:46px;padding:4px">
+      <small style="display:block;margin-top:14px">Descripción (opcional)</small>
+      <textarea id="pBio" maxlength="160" rows="3"></textarea>
+      <small style="display:block;margin-top:14px">Fecha de nacimiento (opcional)</small>
+      <input id="pNac" type="date">
+      <button id="btnPerfil">Guardar perfil</button>
+    </form>
+    <div class="caja"><div class="fila"><small>Tu rol</small><span id="pRol"></span></div></div>
   </section>
 
   <section id="recibir" hidden>
@@ -138,9 +164,14 @@ button.cto{display:block;width:100%;text-align:left;background:none;color:var(--
       <input id="montoQuitar" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Cantidad" required>
       <button class="pel" id="btnQuitar">Eliminar</button></form>
     <div class="caja"><div class="fila"><b>Cuentas</b><small id="resumen"></small></div><div id="lista"></div></div>
+    <form class="caja" id="formRol"><b>Dar rol</b>
+      <small id="objRol" style="display:block;margin-top:6px"></small>
+      <select id="selRol"><option>Miembro</option><option>VIP</option><option>Admin</option><option>Co-Admin</option></select>
+      <button id="btnRol">Dar rol</button></form>
   </section>
 </main>
 
+<div id="hoja" hidden></div>
 <p class="pie"><small>Hecho por Mewtty</small></p>
 
 <nav id="nav" hidden>
@@ -166,21 +197,26 @@ const mc = n => n.toLocaleString("es-CL") + " MC";
 const el = (t,c,x)=>{ const e = document.createElement(t); if(c) e.className = c; if(x!==undefined) e.textContent = x; return e; };
 
 let cuenta=null, movs=[], miId=null, transferir=null, esAdmin=false, cuentas=[], sel=null,
-    chatG=[], priv=[], contactos=[], con=null, sub="global";
+    chatG=[], priv=[], contactos=[], con=null, sub="global", perfiles=new Map(), mio=null, fotoNueva=null, pedido=false, anadir=null;
 
 function bajar(){ if(!$("chat").hidden && (sub==="global" || con)) window.scrollTo(0, document.body.scrollHeight); }
 function ver(v){
-  for(const s of ["inicio","enviar","chat","recibir","admin"]) $(s).hidden = s!==v;
+  for(const s of ["inicio","enviar","chat","perfil","recibir","admin"]) $(s).hidden = s!==v;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("activo", b.dataset.v===v));
+  if(v==="perfil") llenarPerfil();
   bajar();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick = ()=>{ aviso(""); ver(b.dataset.v); });
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick = ()=>{ sub = b.dataset.c; con = null; dibujarChat(); });
 $("atras").onclick = ()=>{ con = null; dibujarChat(); };
+$("miAv").onclick = ()=>{ aviso(""); ver("perfil"); };
 
 function dibujar(){
   $("app").hidden = $("nav").hidden = !cuenta;
   $("navAdmin").hidden = !(cuenta && esAdmin);
+  $("miAv").hidden = !cuenta;
+  if(cuenta) $("miAv").replaceChildren(avatar(mio, 36));
+  if(cuenta && mio) $("usuario").textContent = "@" + mio.user;
   if(!cuenta) return;
   $("saldo").textContent = mc(cuenta.saldo);
   $("numero").textContent = $("codigo").textContent = cuenta.codigo;
@@ -201,13 +237,15 @@ function dibujarAdmin(){
   const filas = cuentas.map(c=>{
     const f = el("div","mov fila" + (c.id===sel ? " sel" : ""));
     f.onclick = ()=>{ sel = c.id; dibujarAdmin(); };
-    f.append(el("span",0,c.nombre + (c.id===miId ? " (tú)" : "")), el("b",0,mc(c.saldo)));
+    const p = perfiles.get(c.id), t = el("span",0,c.nombre + (c.id===miId ? " (tú)" : ""));
+    if(p) t.append(el("small",0," @" + p.user + " · " + p.rol));
+    f.append(t, el("b",0,mc(c.saldo)));
     return f;
   });
   if(filas.length) $("lista").replaceChildren(...filas);
   else $("lista").textContent = "Todavía no hay cuentas";
   const c = cuentas.find(c=>c.id===sel);
-  $("objetivo").textContent = c ? "Eliminar a: " + c.nombre : "Toca una cuenta de la lista para elegirla";
+  $("objetivo").textContent = $("objRol").textContent = c ? "Cuenta elegida: " + c.nombre : "Toca una cuenta de la lista para elegirla";
   $("btnQuitar").disabled = !c;
 }
 
@@ -216,6 +254,47 @@ function burbuja(m, mio, quien){
   if(quien) b.append(el("small",0,quien));
   b.append(el("div",0,m.texto));
   return b;
+}
+const avatar = (p, tam)=>{
+  const a = el("div","av"); a.style.cssText = `width:${tam}px;height:${tam}px;font-size:${tam*.45}px`;
+  if(p?.foto?.startsWith("data:image/jpeg;base64,")){ const i = el("img"); i.src = p.foto; a.append(i); }
+  else a.textContent = (p?.user || "?")[0].toUpperCase();
+  return a;
+};
+const pill = rol=>el("span","pill rol-" + rol, rol);
+function nombreDe(uid, resp){
+  const p = perfiles.get(uid), s = el("b",0,p ? "@" + p.user : resp || "Usuario");
+  if(p) s.style.color = p.color;
+  return s;
+}
+function burbujaG(m){
+  const p = perfiles.get(m.de), fila = el("div","msg"), b = el("div","burb" + (m.de===miId ? " mia" : ""));
+  const a = avatar(p, 34); a.onclick = ()=>abrirPerfil(m.de);
+  const cab = el("div"); cab.append(nombreDe(m.de, m.nombre)); if(p && p.rol!=="Miembro") cab.append(pill(p.rol));
+  b.append(cab, el("div",0,m.texto)); fila.append(a,b);
+  return fila;
+}
+function abrirPerfil(uid){
+  const p = perfiles.get(uid); if(!p) return;
+  const h = el("div","hojaIn"), cab = el("div");
+  cab.append(nombreDe(uid), pill(p.rol));
+  h.append(avatar(p,84), cab, el("div","num",p.codigo));
+  if(p.bio) h.append(el("div",0,p.bio));
+  if(p.nacimiento) h.append(el("small",0,"Nació el " + new Date(p.nacimiento+"T00:00:00").toLocaleDateString("es-CL",{day:"numeric",month:"long",year:"numeric"})));
+  if(uid!==miId && anadir && !contactos.some(c=>c.id===uid)){
+    const b = el("button",0,"Añadir contacto");
+    b.onclick = async ()=>{ if(await anadir(p.codigo)) $("hoja").hidden = true; };
+    h.append(b);
+  }
+  $("hoja").replaceChildren(h); $("hoja").hidden = false;
+}
+$("hoja").onclick = e=>{ if(e.target===$("hoja")) $("hoja").hidden = true; };
+function llenarPerfil(){
+  fotoNueva = null;
+  $("pFoto").replaceChildren(avatar(mio || {user:"?"}, 84));
+  $("pUser").value = mio?.user || ""; $("pColor").value = mio?.color || "#f08db4";
+  $("pBio").value = mio?.bio || ""; $("pNac").value = mio?.nacimiento || "";
+  $("pRol").replaceChildren(pill(mio?.rol || "Miembro"));
 }
 function convs(){
   const mapa = new Map();
@@ -231,17 +310,18 @@ function convs(){
 function dibujarChat(){
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("activo", b.dataset.c===sub));
   $("cGlobal").hidden = sub!=="global"; $("cPriv").hidden = sub!=="priv";
-  const g = chatG.map(m=>burbuja(m, m.de===miId, m.de===miId ? "" : m.nombre));
+  const g = chatG.map(m=>burbujaG(m));
   if(g.length) $("hiloG").replaceChildren(...g); else $("hiloG").textContent = "Sé el primero en escribir";
   const lista = convs();
   $("listaP").hidden = !!con; $("hiloP").hidden = !con;
   if(con){
-    $("conQuien").textContent = lista.find(c=>c.id===con)?.nombre || "Chat";
+    const ca = avatar(perfiles.get(con), 32); ca.onclick = ()=>abrirPerfil(con);
+    $("conQuien").replaceChildren(ca, nombreDe(con, lista.find(c=>c.id===con)?.nombre));
     const p = priv.filter(m=>m.de===con || m.para===con).sort((a,b)=>a.ms-b.ms).map(m=>burbuja(m, m.de===miId));
     if(p.length) $("msgsP").replaceChildren(...p); else $("msgsP").textContent = "Escribe el primer mensaje";
   }else{
     const f = lista.map(c=>{
-      const b = el("button","cto",c.nombre);
+      const b = el("button","cto",perfiles.get(c.id) ? "@" + perfiles.get(c.id).user : c.nombre);
       b.append(el("small",0,c.texto || "Sin mensajes"));
       b.onclick = ()=>{ con = c.id; dibujarChat(); };
       return b;
@@ -296,7 +376,7 @@ async function conFirebase(){
 
   A.onAuthStateChanged(auth, async user=>{
     escuchas.forEach(f=>f()); escuchas = [];
-    cuenta = null; movs = []; cuentas = []; chatG = []; priv = []; contactos = []; con = null; sub = "global"; sel = null;
+    cuenta = null; movs = []; cuentas = []; chatG = []; priv = []; contactos = []; con = null; sub = "global"; sel = null; perfiles = new Map(); mio = null; pedido = false; fotoNueva = null;
     miId = user?.uid || null; esAdmin = miId===ADMIN_UID;
     $("usuario").textContent = user?.displayName || "";
     $("login").textContent = user ? "Salir" : "Entrar con Google";
@@ -320,15 +400,21 @@ async function conFirebase(){
         F.onSnapshot(F.query(F.collection(db,"movimientos"), F.where("participantes","array-contains",user.uid)), s=>{ movs = conMs(s); dibujar(); }, error),
         F.onSnapshot(F.query(F.collection(db,"chat"), F.orderBy("fecha","desc"), F.limit(60)), s=>{ chatG = conMs(s).reverse(); dibujarChat(); }, error),
         F.onSnapshot(F.query(F.collection(db,"privados"), F.where("participantes","array-contains",user.uid)), s=>{ priv = conMs(s); dibujarChat(); }, error),
-        F.onSnapshot(F.collection(db,"cuentas",user.uid,"contactos"), s=>{ contactos = s.docs.map(d=>({id:d.id, ...d.data()})); dibujarChat(); }, error)
+        F.onSnapshot(F.collection(db,"cuentas",user.uid,"contactos"), s=>{ contactos = s.docs.map(d=>({id:d.id, ...d.data()})); dibujarChat(); }, error),
+        F.onSnapshot(F.collection(db,"perfiles"), s=>{
+          perfiles = new Map(s.docs.map(d=>[d.id, d.data()])); mio = perfiles.get(user.uid) || null;
+          dibujar(); dibujarChat(); if(esAdmin) dibujarAdmin();
+          if(!mio && !pedido && !s.metadata.fromCache){ pedido = true; ver("perfil"); aviso("Elige tu @ para empezar"); }
+        }, error)
       ];
 
       $("formG").onsubmit = async e=>{
         e.preventDefault();
         const texto = $("txtG").value.trim();
         if(!texto || !cuenta) return;
+        if(!mio) return aviso("Crea tu perfil para chatear");
         $("txtG").value = "";
-        try{ await F.addDoc(F.collection(db,"chat"), {de:user.uid, nombre:cuenta.nombre, texto, fecha:F.serverTimestamp()}); }
+        try{ await F.addDoc(F.collection(db,"chat"), {de:user.uid, texto, fecha:F.serverTimestamp()}); }
         catch(err){ aviso("No se pudo enviar: " + (err.code || err.message)); }
       };
       $("formP").onsubmit = async e=>{
@@ -340,9 +426,7 @@ async function conFirebase(){
         try{ await F.addDoc(F.collection(db,"privados"), {de:user.uid, para, deNombre:cuenta.nombre, paraNombre:nombre, texto, participantes:[user.uid,para], fecha:F.serverTimestamp()}); }
         catch(err){ aviso("No se pudo enviar: " + (err.code || err.message)); }
       };
-      $("formAdd").onsubmit = async e=>{
-        e.preventDefault();
-        const c = $("codAdd").value.trim().toUpperCase();
+      anadir = async c=>{
         if(!/^MEW-[A-Z0-9]{8}$/.test(c)) return aviso("El código no es válido");
         if(c===cuenta.codigo) return aviso("Ese es tu propio código");
         try{
@@ -350,8 +434,40 @@ async function conFirebase(){
           if(!d.exists()) return aviso("No existe una cuenta con ese código");
           const {uid, nombre} = d.data();
           await F.setDoc(F.doc(db,"cuentas",user.uid,"contactos",uid), {nombre, codigo:c});
-          e.target.reset(); aviso("Contacto añadido ✅");
+          aviso("Contacto añadido ✅"); return true;
         }catch(err){ aviso("No se pudo añadir: " + (err.code || err.message)); }
+      };
+      $("formAdd").onsubmit = async e=>{ e.preventDefault(); if(await anadir($("codAdd").value.trim().toUpperCase())) e.target.reset(); };
+
+      $("btnFoto").onclick = ()=>$("archivo").click();
+      $("archivo").onchange = async e=>{
+        const f = e.target.files[0]; if(!f) return;
+        try{
+          const img = await createImageBitmap(f), lado = Math.min(img.width, img.height), c = el("canvas");
+          c.width = c.height = 128;
+          c.getContext("2d").drawImage(img, (img.width-lado)/2, (img.height-lado)/2, lado, lado, 0, 0, 128, 128);
+          fotoNueva = c.toDataURL("image/jpeg", .8);
+          $("pFoto").replaceChildren(avatar({foto:fotoNueva, user:$("pUser").value || "?"}, 84));
+        }catch{ aviso("No se pudo leer esa imagen"); }
+      };
+      $("formPerfil").onsubmit = async e=>{
+        e.preventDefault();
+        const h = $("pUser").value.trim().replace(/^@/,"").toLowerCase();
+        if(!/^[a-z0-9_]{3,20}$/.test(h)) return aviso("El @ debe tener de 3 a 20 letras, números o _");
+        const d = {user:h, foto:fotoNueva ?? mio?.foto ?? "", bio:$("pBio").value.trim(), nacimiento:$("pNac").value, color:$("pColor").value};
+        $("btnPerfil").disabled = true;
+        try{
+          const pref = F.doc(db,"perfiles",user.uid), lote = F.writeBatch(db);
+          if(!mio){
+            lote.set(pref, {...d, codigo:cuenta.codigo, rol:esAdmin ? "Admin" : "Miembro"});
+            lote.set(F.doc(db,"usuarios",h), {uid:user.uid});
+          }else{
+            lote.update(pref, d);
+            if(h!==mio.user){ lote.set(F.doc(db,"usuarios",h), {uid:user.uid}); lote.delete(F.doc(db,"usuarios",mio.user)); }
+          }
+          await lote.commit(); fotoNueva = null; aviso("Perfil guardado ✅");
+        }catch(err){ aviso(err.code==="permission-denied" ? "Ese @ ya está ocupado, o hay un dato no válido" : "No se pudo guardar: " + (err.code || err.message)); }
+        finally{ $("btnPerfil").disabled = false; }
       };
 
       if(esAdmin){
@@ -375,6 +491,12 @@ async function conFirebase(){
         };
         $("formMint").onsubmit = e=>cambiar(e,"montoMint","btnMint",miId,1);
         $("formQuitar").onsubmit = e=>cambiar(e,"montoQuitar","btnQuitar",sel,-1);
+        $("formRol").onsubmit = async e=>{
+          e.preventDefault();
+          if(!perfiles.get(sel)) return aviso("Elige una cuenta que ya tenga perfil");
+          try{ await F.updateDoc(F.doc(db,"perfiles",sel), {rol:$("selRol").value}); aviso("Rol actualizado ✅"); }
+          catch(err){ aviso("No se pudo: " + (err.code || err.message)); }
+        };
       }
 
       transferir = async (codigo, monto, nota)=>{
