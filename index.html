@@ -3,43 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>MewCoin Bank</title>
+<meta name="theme-color" content="#08070b">
+<title>MewCoin</title>
 <style>
+:root{--bg:#08070b;--sf:#121018;--ln:#231f2d;--tx:#efeaf2;--mu:#8b8498;--ac:#f08db4;--ok:#5fd6a0;--no:#ff6b7d}
 *{box-sizing:border-box;margin:0}
-body{font-family:system-ui,sans-serif;background:#0d1020;color:#e8eaff;max-width:440px;margin:auto;padding:16px 16px 100px}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);max-width:440px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 110px}
 header,.fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
-h1{font-size:1.3rem}
-small{color:#9aa0c8}
-button{background:#6c5cff;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:600;cursor:pointer}
-button:disabled{opacity:.5}
-.caja{background:#171b33;border-radius:16px;padding:16px;margin-top:12px}
-.tarjeta{margin-top:14px;aspect-ratio:1.6;border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#7b5cff,#e0529c)}
-.tarjeta h2{font-size:2.1rem}
-.mono{font-family:monospace;letter-spacing:2px}
-input{width:100%;background:#0d1020;color:#fff;border:1px solid #333a66;border-radius:10px;padding:12px;margin-top:8px;font-size:1rem}
+.marca{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.15rem}
+small{color:var(--mu)}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+button{background:var(--ac);color:#1a0b13;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45}
+button.sec{background:none;color:var(--tx);border:1px solid var(--ln)}
+button.pel{background:var(--no);color:#2a0710}
+.caja{background:var(--sf);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-top:12px}
+input{width:100%;background:#0c0b11;color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:12px;margin-top:8px;font:inherit}
 form button{width:100%;margin-top:12px}
-.mov{padding:10px 0;border-bottom:1px solid #2a3052}
-.entra{color:#3ddc84}.sale{color:#ff5d6c}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:6px;background:#171b33;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
-nav button{flex:1;max-width:140px;padding:11px 4px;background:none;color:#9aa0c8}
-nav button.activo{background:#2a3052;color:#fff}
-#aviso{min-height:1.3em;margin-top:8px;color:#ffd166}
+#aviso{min-height:1.3em;margin-top:10px;color:#ffd166}
+.saldo{margin-top:22px}.saldo small{display:block}
+.saldo h2{font-size:2.6rem;font-weight:300;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tarjeta{position:relative;overflow:hidden;margin-top:16px;aspect-ratio:1.586;border-radius:20px;padding:18px 20px;display:flex;flex-direction:column;justify-content:space-between;color:#f4eef6;
+background:radial-gradient(120% 90% at 0 0,#3a2f3d,transparent 55%),repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 1px,transparent 1px 7px),linear-gradient(145deg,#26212b,#121016 55%,#0a090d);
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 18px 40px -18px rgba(240,141,180,.4)}
+.tarjeta::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.09) 46%,transparent 60%)}
+.tarjeta small{color:rgba(255,255,255,.6);letter-spacing:.1em}
+.tarjeta .gato{position:absolute;right:-30px;bottom:-34px;width:190px;height:190px;stroke-width:.5;opacity:.1}
+.chip{width:46px;height:35px;border-radius:7px;position:relative;background:linear-gradient(135deg,#ecdca9,#b39a5e)}
+.chip::before{content:"";position:absolute;inset:7px 0;border-top:1px solid #0005;border-bottom:1px solid #0005}
+.chip::after{content:"";position:absolute;inset:0 15px;border-left:1px solid #0005;border-right:1px solid #0005}
+.num{font-family:ui-monospace,monospace;font-size:1.12rem;letter-spacing:.16em;text-shadow:0 1px 0 #000,0 -1px 0 rgba(255,255,255,.25)}
+#titular{text-transform:uppercase;letter-spacing:.08em;font-size:.85rem}
+.mov{padding:11px 0;border-bottom:1px solid var(--ln)}
+.entra{color:var(--ok)}.sale{color:var(--no)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:2px;background:rgba(18,16,24,.94);backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px;background:none;color:rgba(255,255,255,.5);font-size:.7rem}
+nav button .ic{stroke:currentColor}
+nav button.activo{background:#1c1925;color:#fff}
+.tabs{display:flex;gap:4px;background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:4px}
+.tabs button{flex:1;background:none;color:var(--mu)}
+.tabs button.activo{background:#241f2e;color:#fff}
+.hilo{display:flex;flex-direction:column;min-height:40vh}
+.burb{max-width:82%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:#1c1925;margin-top:6px;overflow-wrap:anywhere}
+.burb.mia{align-self:flex-end;border-radius:16px 16px 4px 16px;background:#3a2233}
+.burb small{display:block;font-size:.72rem}
+.redactar{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));display:flex;gap:8px;margin-top:12px;padding:6px 0;background:var(--bg)}
+.redactar input{margin:0}
+.redactar button{width:auto;margin:0;padding:0 14px}
+button.cto{display:block;width:100%;text-align:left;background:none;color:var(--tx);border-radius:0;border-bottom:1px solid var(--ln);padding:12px 0}
+.cto small{display:block;font-weight:400}
+.sel{background:#1c1925;border-radius:10px;padding-left:8px;padding-right:8px;margin:0 -8px}
+#lista .mov{cursor:pointer}
+.pie{text-align:center;margin-top:24px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-5.5H9V20H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></symbol>
+<symbol id="i-recv" viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 15v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.2 2.9 7.4 7 9 4.1-1.6 7-4.8 7-9V6z"/><path d="m9.2 12 2 2 3.6-3.8"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2"/><path d="M5 15V6a1 1 0 0 1 1-1h9"/></symbol>
+<symbol id="i-nfc" viewBox="0 0 24 24"><path d="M8.5 8.5a5 5 0 0 1 0 7M12 6a8.5 8.5 0 0 1 0 12M15.5 3.5a12 12 0 0 1 0 17"/></symbol>
+<symbol id="i-gato" viewBox="0 0 24 24"><path d="M5 10 4 4l5 3.2a8 8 0 0 1 6 0L20 4l-1 6a7 7 0 0 1 1 3.5c0 4-3.6 6.5-8 6.5s-8-2.5-8-6.5A7 7 0 0 1 5 10z"/><path d="M9.5 13v.5M14.500 13v.5"/></symbol>
+</defs></svg>
+
 <header>
-  <div><h1>🐾 MewCoin Bank</h1><small id="usuario"></small></div>
-  <button id="login">Entrar con Google</button>
+  <div><div class="marca"><svg class="ic"><use href="#i-gato"/></svg>MewCoin</div><small id="usuario"></small></div>
+  <button class="sec" id="login">Entrar con Google</button>
 </header>
 <div id="aviso"></div>
 
 <main id="app" hidden>
   <section id="inicio">
+    <div class="saldo"><small>Saldo disponible</small><h2 id="saldo"></h2></div>
     <div class="tarjeta">
-      <div class="fila"><b>MewCoin Débito</b><span>🐱</span></div>
-      <div><span>Saldo disponible</span><h2 id="saldo"></h2></div>
-      <div class="fila"><span class="mono" id="numero"></span><small style="color:#fff">FICTICIA</small></div>
+      <div class="fila"><div class="marca"><svg class="ic"><use href="#i-gato"/></svg>MewCoin</div><svg class="ic"><use href="#i-nfc"/></svg></div>
+      <div class="chip"></div>
+      <div class="num" id="numero"></div>
+      <div class="fila"><span id="titular"></span><small>DÉBITO</small></div>
+      <svg class="ic gato"><use href="#i-gato"/></svg>
     </div>
     <div class="caja"><b>Movimientos</b><div id="movs"></div></div>
   </section>
@@ -54,80 +100,96 @@ nav button.activo{background:#2a3052;color:#fff}
     </form>
   </section>
 
+  <section id="chat" hidden>
+    <div class="tabs"><button data-c="global" class="activo">Global</button><button data-c="priv">Privados</button></div>
+    <div id="cGlobal">
+      <div class="caja hilo" id="hiloG"></div>
+      <form class="redactar" id="formG"><input id="txtG" maxlength="300" placeholder="Escribe un mensaje" autocomplete="off"><button aria-label="Enviar"><svg class="ic" style="stroke:#1a0b13"><use href="#i-send"/></svg></button></form>
+    </div>
+    <div id="cPriv" hidden>
+      <div id="listaP">
+        <form class="caja" id="formAdd"><b>Añadir contacto</b>
+          <input id="codAdd" placeholder="Código de cuenta (MEW-XXXXXXXX)" autocapitalize="characters" required>
+          <button>Añadir</button></form>
+        <div class="caja" id="contactos"></div>
+      </div>
+      <div id="hiloP" hidden>
+        <div class="fila" style="margin-top:12px;justify-content:flex-start"><button class="sec" id="atras" aria-label="Volver" style="padding:8px 10px"><svg class="ic"><use href="#i-back"/></svg></button><b id="conQuien"></b></div>
+        <div class="caja hilo" id="msgsP"></div>
+        <form class="redactar" id="formP"><input id="txtP" maxlength="300" placeholder="Escribe un mensaje" autocomplete="off"><button aria-label="Enviar"><svg class="ic" style="stroke:#1a0b13"><use href="#i-send"/></svg></button></form>
+      </div>
+    </div>
+  </section>
+
   <section id="recibir" hidden>
     <div class="caja" style="text-align:center">
       <small>Tu código de cuenta</small>
-      <h2 class="mono" id="codigo" style="margin:10px 0"></h2>
-      <button id="copiar">Copiar código</button>
+      <h2 class="num" id="codigo" style="margin:12px 0;font-size:1.5rem"></h2>
+      <button id="copiar" style="display:inline-flex;align-items:center;gap:8px"><svg class="ic" style="stroke:#1a0b13"><use href="#i-copy"/></svg>Copiar código</button>
     </div>
   </section>
+
   <section id="admin" hidden>
-    <form class="caja" id="formMint">
-      <b>Generar MewCoins</b>
+    <form class="caja" id="formMint"><b>Generar MewCoins</b>
       <input id="montoMint" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Cantidad (máx. 1.000.000)" required>
-      <button id="btnMint">Generar en mi cuenta</button>
-    </form>
-    <div class="caja">
-      <div class="fila"><b>Cuentas</b><small id="resumen"></small></div>
-      <div id="lista"></div>
-    </div>
+      <button id="btnMint">Generar en mi cuenta</button></form>
+    <form class="caja" id="formQuitar"><b>Eliminar MewCoins</b>
+      <small id="objetivo" style="display:block;margin-top:6px"></small>
+      <input id="montoQuitar" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Cantidad" required>
+      <button class="pel" id="btnQuitar">Eliminar</button></form>
+    <div class="caja"><div class="fila"><b>Cuentas</b><small id="resumen"></small></div><div id="lista"></div></div>
   </section>
 </main>
 
-<p style="text-align:center;margin-top:20px"><small>MewCoin es ficticia y no vale dinero real · Hecho por Mewtty</small></p>
+<p class="pie"><small>Hecho por Mewtty</small></p>
 
 <nav id="nav" hidden>
-  <button data-v="inicio" class="activo">🏠 Inicio</button>
-  <button data-v="enviar">📤 Enviar</button>
-  <button data-v="recibir">📥 Recibir</button>
-  <button data-v="admin" id="navAdmin" hidden>🛠 Admin</button>
+  <button data-v="inicio" class="activo"><svg class="ic"><use href="#i-home"/></svg>Inicio</button>
+  <button data-v="enviar"><svg class="ic"><use href="#i-send"/></svg>Enviar</button>
+  <button data-v="chat"><svg class="ic"><use href="#i-chat"/></svg>Chat</button>
+  <button data-v="recibir"><svg class="ic"><use href="#i-recv"/></svg>Recibir</button>
+  <button data-v="admin" id="navAdmin" hidden><svg class="ic"><use href="#i-shield"/></svg>Admin</button>
 </nav>
 
 <script type="module">
-// ===== CONFIGURACIÓN DE FIREBASE =====
 const firebaseConfig = {
   apiKey: "AIzaSyBp2qejM3goKqy2IBfbon_DZVHxVzG6Z3M",
   authDomain: "mewcoin-eaf15.firebaseapp.com",
   projectId: "mewcoin-eaf15",
   appId: "1:200502679984:web:004c08fe5811e0b033de75"
 };
-// ==================================================
-
-const INICIAL = 1000;
+const ADMIN_UID = "giHT2HzFJCZrwfRLOrqNXKKdakh1";
+const INICIAL = 0;
 const $ = id => document.getElementById(id);
 const aviso = t => $("aviso").textContent = t;
 const mc = n => n.toLocaleString("es-CL") + " MC";
+const el = (t,c,x)=>{ const e = document.createElement(t); if(c) e.className = c; if(x!==undefined) e.textContent = x; return e; };
 
-const ADMIN_UID = "giHT2HzFJCZrwfRLOrqNXKKdakh1";
-let cuenta = null, movs = [], miId = null, transferir = null, esAdmin = false, cuentas = [];
+let cuenta=null, movs=[], miId=null, transferir=null, esAdmin=false, cuentas=[], sel=null,
+    chatG=[], priv=[], contactos=[], con=null, sub="global";
 
+function bajar(){ if(!$("chat").hidden && (sub==="global" || con)) window.scrollTo(0, document.body.scrollHeight); }
 function ver(v){
-  for(const s of ["inicio","enviar","recibir","admin"]) $(s).hidden = s!==v;
+  for(const s of ["inicio","enviar","chat","recibir","admin"]) $(s).hidden = s!==v;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("activo", b.dataset.v===v));
+  bajar();
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick = ()=>{ aviso(""); ver(b.dataset.v); });
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick = ()=>{ sub = b.dataset.c; con = null; dibujarChat(); });
+$("atras").onclick = ()=>{ con = null; dibujarChat(); };
 
 function dibujar(){
   $("app").hidden = $("nav").hidden = !cuenta;
   $("navAdmin").hidden = !(cuenta && esAdmin);
   if(!cuenta) return;
   $("saldo").textContent = mc(cuenta.saldo);
-  $("numero").textContent = cuenta.codigo;
-  $("codigo").textContent = cuenta.codigo;
+  $("numero").textContent = $("codigo").textContent = cuenta.codigo;
+  $("titular").textContent = cuenta.nombre;
   const filas = [...movs].sort((a,b)=>b.ms-a.ms).map(m=>{
-    const sale = m.de===miId;
-    const fila = document.createElement("div");
-    fila.className = "mov fila";
-    const info = document.createElement("div");
-    const quien = document.createElement("div");
-    quien.textContent = (sale ? "Para " : "De ") + (sale ? m.paraNombre : m.deNombre);
-    const det = document.createElement("small");
-    det.textContent = new Date(m.ms).toLocaleString("es-CL") + (m.nota ? " · " + m.nota : "");
-    info.append(quien, det);
-    const val = document.createElement("b");
-    val.className = sale ? "sale" : "entra";
-    val.textContent = (sale ? "−" : "+") + mc(m.monto);
-    fila.append(info, val);
+    const sale = m.de===miId, fila = el("div","mov fila"), info = el("div");
+    info.append(el("div",0,(sale ? "Para " : "De ") + (sale ? m.paraNombre : m.deNombre)),
+                el("small",0,new Date(m.ms).toLocaleString("es-CL") + (m.nota ? " · " + m.nota : "")));
+    fila.append(info, el("b", sale ? "sale" : "entra", (sale ? "−" : "+") + mc(m.monto)));
     return fila;
   });
   if(filas.length) $("movs").replaceChildren(...filas);
@@ -135,20 +197,59 @@ function dibujar(){
 }
 
 function dibujarAdmin(){
-  const total = cuentas.reduce((t,c)=>t+c.saldo,0);
-  $("resumen").textContent = cuentas.length + " cuentas · " + mc(total);
+  $("resumen").textContent = cuentas.length + " cuentas · " + mc(cuentas.reduce((t,c)=>t+c.saldo,0));
   const filas = cuentas.map(c=>{
-    const fila = document.createElement("div");
-    fila.className = "mov fila";
-    const nombre = document.createElement("span");
-    nombre.textContent = c.nombre + (c.id===miId ? " (tú)" : "");
-    const saldo = document.createElement("b");
-    saldo.textContent = mc(c.saldo);
-    fila.append(nombre, saldo);
-    return fila;
+    const f = el("div","mov fila" + (c.id===sel ? " sel" : ""));
+    f.onclick = ()=>{ sel = c.id; dibujarAdmin(); };
+    f.append(el("span",0,c.nombre + (c.id===miId ? " (tú)" : "")), el("b",0,mc(c.saldo)));
+    return f;
   });
   if(filas.length) $("lista").replaceChildren(...filas);
   else $("lista").textContent = "Todavía no hay cuentas";
+  const c = cuentas.find(c=>c.id===sel);
+  $("objetivo").textContent = c ? "Eliminar a: " + c.nombre : "Toca una cuenta de la lista para elegirla";
+  $("btnQuitar").disabled = !c;
+}
+
+function burbuja(m, mio, quien){
+  const b = el("div","burb" + (mio ? " mia" : ""));
+  if(quien) b.append(el("small",0,quien));
+  b.append(el("div",0,m.texto));
+  return b;
+}
+function convs(){
+  const mapa = new Map();
+  contactos.forEach(c=>mapa.set(c.id,{id:c.id, nombre:c.nombre, ms:0, texto:""}));
+  priv.forEach(m=>{
+    const mio = m.de===miId, id = mio ? m.para : m.de;
+    const c = mapa.get(id) || {id, nombre:mio ? m.paraNombre : m.deNombre, ms:0, texto:""};
+    if(m.ms>=c.ms){ c.ms = m.ms; c.texto = (mio ? "Tú: " : "") + m.texto; }
+    mapa.set(id,c);
+  });
+  return [...mapa.values()].sort((a,b)=>b.ms-a.ms);
+}
+function dibujarChat(){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("activo", b.dataset.c===sub));
+  $("cGlobal").hidden = sub!=="global"; $("cPriv").hidden = sub!=="priv";
+  const g = chatG.map(m=>burbuja(m, m.de===miId, m.de===miId ? "" : m.nombre));
+  if(g.length) $("hiloG").replaceChildren(...g); else $("hiloG").textContent = "Sé el primero en escribir";
+  const lista = convs();
+  $("listaP").hidden = !!con; $("hiloP").hidden = !con;
+  if(con){
+    $("conQuien").textContent = lista.find(c=>c.id===con)?.nombre || "Chat";
+    const p = priv.filter(m=>m.de===con || m.para===con).sort((a,b)=>a.ms-b.ms).map(m=>burbuja(m, m.de===miId));
+    if(p.length) $("msgsP").replaceChildren(...p); else $("msgsP").textContent = "Escribe el primer mensaje";
+  }else{
+    const f = lista.map(c=>{
+      const b = el("button","cto",c.nombre);
+      b.append(el("small",0,c.texto || "Sin mensajes"));
+      b.onclick = ()=>{ con = c.id; dibujarChat(); };
+      return b;
+    });
+    if(f.length) $("contactos").replaceChildren(...f);
+    else $("contactos").textContent = "Añade a alguien con su código de cuenta";
+  }
+  bajar();
 }
 
 $("copiar").onclick = async ()=>{
@@ -195,11 +296,11 @@ async function conFirebase(){
 
   A.onAuthStateChanged(auth, async user=>{
     escuchas.forEach(f=>f()); escuchas = [];
-    cuenta = null; movs = []; cuentas = []; miId = user?.uid || null;
-    esAdmin = miId === ADMIN_UID;
+    cuenta = null; movs = []; cuentas = []; chatG = []; priv = []; contactos = []; con = null; sub = "global"; sel = null;
+    miId = user?.uid || null; esAdmin = miId===ADMIN_UID;
     $("usuario").textContent = user?.displayName || "";
     $("login").textContent = user ? "Salir" : "Entrar con Google";
-    $("form").reset(); aviso(""); ver("inicio"); dibujar();
+    $("form").reset(); aviso(user ? "" : "Inicia sesión para abrir tu cuenta"); ver("inicio"); dibujar();
     if(!user) return;
     try{
       const ref = F.doc(db,"cuentas",user.uid);
@@ -210,34 +311,70 @@ async function conFirebase(){
         tx.set(F.doc(db,"codigos",codigo), {uid:user.uid, nombre});
       });
       const error = e => aviso("Error con la base de datos: " + e.code);
+      const conMs = s => s.docs.map(d=>{
+        const x = d.data({serverTimestamps:"estimate"});
+        return {...x, id:d.id, ms:x.fecha ? x.fecha.toMillis() : Date.now()};
+      });
       escuchas = [
         F.onSnapshot(ref, s=>{ cuenta = s.data(); dibujar(); }, error),
-        F.onSnapshot(F.query(F.collection(db,"movimientos"), F.where("participantes","array-contains",user.uid)), s=>{
-          movs = s.docs.map(d=>{
-            const x = d.data({serverTimestamps:"estimate"});
-            return {...x, ms:x.fecha.toMillis()};
-          });
-          dibujar();
-        }, error)
+        F.onSnapshot(F.query(F.collection(db,"movimientos"), F.where("participantes","array-contains",user.uid)), s=>{ movs = conMs(s); dibujar(); }, error),
+        F.onSnapshot(F.query(F.collection(db,"chat"), F.orderBy("fecha","desc"), F.limit(60)), s=>{ chatG = conMs(s).reverse(); dibujarChat(); }, error),
+        F.onSnapshot(F.query(F.collection(db,"privados"), F.where("participantes","array-contains",user.uid)), s=>{ priv = conMs(s); dibujarChat(); }, error),
+        F.onSnapshot(F.collection(db,"cuentas",user.uid,"contactos"), s=>{ contactos = s.docs.map(d=>({id:d.id, ...d.data()})); dibujarChat(); }, error)
       ];
+
+      $("formG").onsubmit = async e=>{
+        e.preventDefault();
+        const texto = $("txtG").value.trim();
+        if(!texto || !cuenta) return;
+        $("txtG").value = "";
+        try{ await F.addDoc(F.collection(db,"chat"), {de:user.uid, nombre:cuenta.nombre, texto, fecha:F.serverTimestamp()}); }
+        catch(err){ aviso("No se pudo enviar: " + (err.code || err.message)); }
+      };
+      $("formP").onsubmit = async e=>{
+        e.preventDefault();
+        const texto = $("txtP").value.trim(), para = con;
+        const nombre = convs().find(c=>c.id===para)?.nombre;
+        if(!texto || !cuenta || !para || !nombre) return;
+        $("txtP").value = "";
+        try{ await F.addDoc(F.collection(db,"privados"), {de:user.uid, para, deNombre:cuenta.nombre, paraNombre:nombre, texto, participantes:[user.uid,para], fecha:F.serverTimestamp()}); }
+        catch(err){ aviso("No se pudo enviar: " + (err.code || err.message)); }
+      };
+      $("formAdd").onsubmit = async e=>{
+        e.preventDefault();
+        const c = $("codAdd").value.trim().toUpperCase();
+        if(!/^MEW-[A-Z0-9]{8}$/.test(c)) return aviso("El código no es válido");
+        if(c===cuenta.codigo) return aviso("Ese es tu propio código");
+        try{
+          const d = await F.getDoc(F.doc(db,"codigos",c));
+          if(!d.exists()) return aviso("No existe una cuenta con ese código");
+          const {uid, nombre} = d.data();
+          await F.setDoc(F.doc(db,"cuentas",user.uid,"contactos",uid), {nombre, codigo:c});
+          e.target.reset(); aviso("Contacto añadido ✅");
+        }catch(err){ aviso("No se pudo añadir: " + (err.code || err.message)); }
+      };
 
       if(esAdmin){
         escuchas.push(F.onSnapshot(F.query(F.collection(db,"cuentas"), F.orderBy("saldo","desc")), s=>{
-          cuentas = s.docs.map(d=>({id:d.id, ...d.data()}));
-          dibujarAdmin();
+          cuentas = s.docs.map(d=>({id:d.id, ...d.data()})); dibujarAdmin();
         }, error));
-
-        $("formMint").onsubmit = async e=>{
+        const cambiar = async (e, inp, btn, id, signo)=>{
           e.preventDefault();
-          const n = Number($("montoMint").value);
+          const n = Number($(inp).value), c = cuentas.find(c=>c.id===id);
           if(!Number.isInteger(n) || n<1 || n>1000000) return aviso("Escribe un entero entre 1 y 1.000.000");
-          $("btnMint").disabled = true;
+          if(signo<0){
+            if(!c) return aviso("Elige una cuenta de la lista");
+            if(n>c.saldo) return aviso("Esa cuenta solo tiene " + mc(c.saldo));
+          }
+          $(btn).disabled = true;
           try{
-            await F.updateDoc(ref, {saldo:F.increment(n)});
-            e.target.reset(); aviso("Se generaron " + mc(n) + " ✅");
-          }catch(err){ aviso("No se pudo generar: " + (err.code || err.message)); }
-          finally{ $("btnMint").disabled = false; }
+            await F.updateDoc(F.doc(db,"cuentas",id), {saldo:F.increment(signo*n)});
+            e.target.reset(); aviso((signo>0 ? "Se generaron " : "Se eliminaron ") + mc(n) + " ✅");
+          }catch(err){ aviso("No se pudo: " + (err.code || err.message)); }
+          finally{ $(btn).disabled = signo<0 && !sel; }
         };
+        $("formMint").onsubmit = e=>cambiar(e,"montoMint","btnMint",miId,1);
+        $("formQuitar").onsubmit = e=>cambiar(e,"montoQuitar","btnQuitar",sel,-1);
       }
 
       transferir = async (codigo, monto, nota)=>{
@@ -246,7 +383,7 @@ async function conFirebase(){
         const {uid:para, nombre:paraNombre} = dest.data();
         if(!confirm(`¿Enviar ${mc(monto)} a ${paraNombre}?`)) return false;
         const mov = F.doc(F.collection(db,"movimientos"));
-        const lote = F.writeBatch(db);   // todo se guarda junto, o nada
+        const lote = F.writeBatch(db);
         lote.update(ref, {saldo:F.increment(-monto), ultima:mov.id});
         lote.update(F.doc(db,"cuentas",para), {saldo:F.increment(monto), ultima:mov.id});
         lote.set(mov, {de:user.uid, para, deNombre:cuenta.nombre, paraNombre, monto, nota,
@@ -258,23 +395,8 @@ async function conFirebase(){
   });
 }
 
-function modoDemo(){
-  miId = "yo";
-  cuenta = {nombre:"Tú", codigo:"MEW-DEMO2345", saldo:INICIAL};
-  transferir = async (codigo, monto, nota)=>{
-    if(codigo!=="MEW-GATO2345") throw new Error("En la demo, envía a MEW-GATO2345");
-    if(!confirm(`¿Enviar ${mc(monto)} a Gato Demo?`)) return false;
-    cuenta.saldo -= monto;
-    movs.push({de:"yo", paraNombre:"Gato Demo", monto, nota, ms:Date.now()});
-    return true;
-  };
-  $("login").onclick = ()=>aviso("Falta pegar la configuración de Firebase en el archivo");
-  aviso("Modo demo: prueba enviando a MEW-GATO2345");
-  dibujar();
-}
-
 if(firebaseConfig.apiKey) conFirebase().catch(()=>aviso("No se pudo cargar Firebase"));
-else modoDemo();
+else aviso("Falta la configuración de Firebase");
 </script>
 </body>
 </html>
