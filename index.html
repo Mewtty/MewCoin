@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MewCoin Bank</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,sans-serif;background:#0d1020;color:#e8eaff;max-width:440px;margin:auto;padding:16px 16px 100px}
+header,.fila{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:1.3rem}
+small{color:#9aa0c8}
+button{background:#6c5cff;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}
+.caja{background:#171b33;border-radius:16px;padding:16px;margin-top:12px}
+.tarjeta{margin-top:14px;aspect-ratio:1.6;border-radius:20px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(135deg,#7b5cff,#e0529c)}
+.tarjeta h2{font-size:2.1rem}
+.mono{font-family:monospace;letter-spacing:2px}
+input{width:100%;background:#0d1020;color:#fff;border:1px solid #333a66;border-radius:10px;padding:12px;margin-top:8px;font-size:1rem}
+form button{width:100%;margin-top:12px}
+.mov{padding:10px 0;border-bottom:1px solid #2a3052}
+.entra{color:#3ddc84}.sale{color:#ff5d6c}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:6px;background:#171b33;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:140px;background:none;color:#9aa0c8}
+nav button.activo{background:#2a3052;color:#fff}
+#aviso{min-height:1.3em;margin-top:8px;color:#ffd166}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🐾 MewCoin Bank</h1><small id="usuario"></small></div>
+  <button id="login">Entrar con Google</button>
+</header>
+<div id="aviso"></div>
+
+<main id="app" hidden>
+  <section id="inicio">
+    <div class="tarjeta">
+      <div class="fila"><b>MewCoin Débito</b><span>🐱</span></div>
+      <div><span>Saldo disponible</span><h2 id="saldo"></h2></div>
+      <div class="fila"><span class="mono" id="numero"></span><small style="color:#fff">FICTICIA</small></div>
+    </div>
+    <div class="caja"><b>Movimientos</b><div id="movs"></div></div>
+  </section>
+
+  <section id="enviar" hidden>
+    <form class="caja" id="form">
+      <b>Enviar MewCoins</b>
+      <input id="destino" placeholder="Código de la otra cuenta (MEW-XXXXXXXX)" autocapitalize="characters" required>
+      <input id="monto" type="number" min="1" step="1" inputmode="numeric" placeholder="Monto" required>
+      <input id="nota" maxlength="40" placeholder="Mensaje (opcional)">
+      <button id="btnEnviar">Enviar</button>
+    </form>
+  </section>
+
+  <section id="recibir" hidden>
+    <div class="caja" style="text-align:center">
+      <small>Tu código de cuenta</small>
+      <h2 class="mono" id="codigo" style="margin:10px 0"></h2>
+      <button id="copiar">Copiar código</button>
+    </div>
+  </section>
+</main>
+
+<p style="text-align:center;margin-top:20px"><small>MewCoin es ficticia y no vale dinero real · Hecho por Mewtty</small></p>
+
+<nav id="nav" hidden>
+  <button data-v="inicio" class="activo">🏠 Inicio</button>
+  <button data-v="enviar">📤 Enviar</button>
+  <button data-v="recibir">📥 Recibir</button>
+</nav>
+
+<script type="module">
+// ===== CONFIGURACIÓN DE FIREBASE =====
+const firebaseConfig = {
+  apiKey: "AIzaSyBp2qejM3goKqy2IBfbon_DZVHxVzG6Z3M",
+  authDomain: "mewcoin-eaf15.firebaseapp.com",
+  projectId: "mewcoin-eaf15",
+  appId: "1:200502679984:web:004c08fe5811e0b033de75"
+};
+// ==================================================
+
+const INICIAL = 1000;
+const $ = id => document.getElementById(id);
+const aviso = t => $("aviso").textContent = t;
+const mc = n => n.toLocaleString("es-CL") + " MC";
+
+let cuenta = null, movs = [], miId = null, transferir = null;
+
+function ver(v){
+  for(const s of ["inicio","enviar","recibir"]) $(s).hidden = s!==v;
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("activo", b.dataset.v===v));
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick = ()=>{ aviso(""); ver(b.dataset.v); });
+
+function dibujar(){
+  $("app").hidden = $("nav").hidden = !cuenta;
+  if(!cuenta) return;
+  $("saldo").textContent = mc(cuenta.saldo);
+  $("numero").textContent = cuenta.codigo;
+  $("codigo").textContent = cuenta.codigo;
+  const filas = [...movs].sort((a,b)=>b.ms-a.ms).map(m=>{
+    const sale = m.de===miId;
+    const fila = document.createElement("div");
+    fila.className = "mov fila";
+    const info = document.createElement("div");
+    const quien = document.createElement("div");
+    quien.textContent = (sale ? "Para " : "De ") + (sale ? m.paraNombre : m.deNombre);
+    const det = document.createElement("small");
+    det.textContent = new Date(m.ms).toLocaleString("es-CL") + (m.nota ? " · " + m.nota : "");
+    info.append(quien, det);
+    const val = document.createElement("b");
+    val.className = sale ? "sale" : "entra";
+    val.textContent = (sale ? "−" : "+") + mc(m.monto);
+    fila.append(info, val);
+    return fila;
+  });
+  if(filas.length) $("movs").replaceChildren(...filas);
+  else $("movs").textContent = "Todavía no hay movimientos";
+}
+
+$("copiar").onclick = async ()=>{
+  try{ await navigator.clipboard.writeText(cuenta.codigo); aviso("Código copiado ✅"); }
+  catch{ aviso("Mantén presionado el código para copiarlo"); }
+};
+
+$("form").onsubmit = async e=>{
+  e.preventDefault();
+  const codigo = $("destino").value.trim().toUpperCase();
+  const monto = Number($("monto").value), nota = $("nota").value.trim();
+  if(!/^MEW-[A-Z0-9]{8}$/.test(codigo)) return aviso("El código no es válido");
+  if(codigo===cuenta.codigo) return aviso("No puedes enviarte a ti mismo");
+  if(!Number.isInteger(monto) || monto<1) return aviso("Escribe un monto entero mayor que 0");
+  if(monto>cuenta.saldo) return aviso("Saldo insuficiente");
+  $("btnEnviar").disabled = true;
+  try{
+    if(await transferir(codigo, monto, nota)){
+      e.target.reset(); ver("inicio"); dibujar(); aviso("Transferencia enviada ✅");
+    }
+  }catch(err){ aviso(err.code ? "No se pudo enviar: " + err.code : err.message); }
+  finally{ $("btnEnviar").disabled = false; }
+};
+
+function nuevoCodigo(){
+  const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return "MEW-" + Array.from(crypto.getRandomValues(new Uint8Array(8)), n=>abc[n%32]).join("");
+}
+
+async function conFirebase(){
+  const v = "https://www.gstatic.com/firebasejs/10.12.2/";
+  const [{initializeApp}, A, F] = await Promise.all([
+    import(v+"firebase-app.js"), import(v+"firebase-auth.js"), import(v+"firebase-firestore.js")
+  ]);
+  const app = initializeApp(firebaseConfig), auth = A.getAuth(app), db = F.getFirestore(app);
+  let escuchas = [];
+
+  $("login").onclick = async ()=>{
+    try{
+      if(auth.currentUser) await A.signOut(auth);
+      else await A.signInWithPopup(auth, new A.GoogleAuthProvider());
+    }catch(e){ aviso("No se pudo iniciar sesión: " + e.code); }
+  };
+
+  A.onAuthStateChanged(auth, async user=>{
+    escuchas.forEach(f=>f()); escuchas = [];
+    cuenta = null; movs = []; miId = user?.uid || null;
+    $("usuario").textContent = user?.displayName || "";
+    $("login").textContent = user ? "Salir" : "Entrar con Google";
+    $("form").reset(); aviso(""); ver("inicio"); dibujar();
+    if(!user) return;
+    try{
+      const ref = F.doc(db,"cuentas",user.uid);
+      await F.runTransaction(db, async tx=>{
+        if((await tx.get(ref)).exists()) return;
+        const codigo = nuevoCodigo(), nombre = (user.displayName || "Usuario").slice(0,60);
+        tx.set(ref, {nombre, codigo, saldo:INICIAL, ultima:""});
+        tx.set(F.doc(db,"codigos",codigo), {uid:user.uid, nombre});
+      });
+      const error = e => aviso("Error con la base de datos: " + e.code);
+      escuchas = [
+        F.onSnapshot(ref, s=>{ cuenta = s.data(); dibujar(); }, error),
+        F.onSnapshot(F.query(F.collection(db,"movimientos"), F.where("participantes","array-contains",user.uid)), s=>{
+          movs = s.docs.map(d=>{
+            const x = d.data({serverTimestamps:"estimate"});
+            return {...x, ms:x.fecha.toMillis()};
+          });
+          dibujar();
+        }, error)
+      ];
+
+      transferir = async (codigo, monto, nota)=>{
+        const dest = await F.getDoc(F.doc(db,"codigos",codigo));
+        if(!dest.exists()) throw new Error("No existe una cuenta con ese código");
+        const {uid:para, nombre:paraNombre} = dest.data();
+        if(!confirm(`¿Enviar ${mc(monto)} a ${paraNombre}?`)) return false;
+        const mov = F.doc(F.collection(db,"movimientos"));
+        const lote = F.writeBatch(db);   // todo se guarda junto, o nada
+        lote.update(ref, {saldo:F.increment(-monto), ultima:mov.id});
+        lote.update(F.doc(db,"cuentas",para), {saldo:F.increment(monto), ultima:mov.id});
+        lote.set(mov, {de:user.uid, para, deNombre:cuenta.nombre, paraNombre, monto, nota,
+                       participantes:[user.uid,para], fecha:F.serverTimestamp()});
+        await lote.commit();
+        return true;
+      };
+    }catch(e){ aviso("Error con la base de datos: " + e.code); }
+  });
+}
+
+function modoDemo(){
+  miId = "yo";
+  cuenta = {nombre:"Tú", codigo:"MEW-DEMO2345", saldo:INICIAL};
+  transferir = async (codigo, monto, nota)=>{
+    if(codigo!=="MEW-GATO2345") throw new Error("En la demo, envía a MEW-GATO2345");
+    if(!confirm(`¿Enviar ${mc(monto)} a Gato Demo?`)) return false;
+    cuenta.saldo -= monto;
+    movs.push({de:"yo", paraNombre:"Gato Demo", monto, nota, ms:Date.now()});
+    return true;
+  };
+  $("login").onclick = ()=>aviso("Falta pegar la configuración de Firebase en el archivo");
+  aviso("Modo demo: prueba enviando a MEW-GATO2345");
+  dibujar();
+}
+
+if(firebaseConfig.apiKey) conFirebase().catch(()=>aviso("No se pudo cargar Firebase"));
+else modoDemo();
+</script>
+</body>
+</html>
