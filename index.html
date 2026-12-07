@@ -21,7 +21,7 @@ form button{width:100%;margin-top:12px}
 .mov{padding:10px 0;border-bottom:1px solid #2a3052}
 .entra{color:#3ddc84}.sale{color:#ff5d6c}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:6px;background:#171b33;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
-nav button{flex:1;max-width:140px;background:none;color:#9aa0c8}
+nav button{flex:1;max-width:140px;padding:11px 4px;background:none;color:#9aa0c8}
 nav button.activo{background:#2a3052;color:#fff}
 #aviso{min-height:1.3em;margin-top:8px;color:#ffd166}
 [hidden]{display:none!important}
@@ -61,6 +61,17 @@ nav button.activo{background:#2a3052;color:#fff}
       <button id="copiar">Copiar código</button>
     </div>
   </section>
+  <section id="admin" hidden>
+    <form class="caja" id="formMint">
+      <b>Generar MewCoins</b>
+      <input id="montoMint" type="number" min="1" max="1000000" step="1" inputmode="numeric" placeholder="Cantidad (máx. 1.000.000)" required>
+      <button id="btnMint">Generar en mi cuenta</button>
+    </form>
+    <div class="caja">
+      <div class="fila"><b>Cuentas</b><small id="resumen"></small></div>
+      <div id="lista"></div>
+    </div>
+  </section>
 </main>
 
 <p style="text-align:center;margin-top:20px"><small>MewCoin es ficticia y no vale dinero real · Hecho por Mewtty</small></p>
@@ -69,6 +80,7 @@ nav button.activo{background:#2a3052;color:#fff}
   <button data-v="inicio" class="activo">🏠 Inicio</button>
   <button data-v="enviar">📤 Enviar</button>
   <button data-v="recibir">📥 Recibir</button>
+  <button data-v="admin" id="navAdmin" hidden>🛠 Admin</button>
 </nav>
 
 <script type="module">
@@ -86,16 +98,18 @@ const $ = id => document.getElementById(id);
 const aviso = t => $("aviso").textContent = t;
 const mc = n => n.toLocaleString("es-CL") + " MC";
 
-let cuenta = null, movs = [], miId = null, transferir = null;
+const ADMIN_UID = "giHT2HzFJCZrwfRLOrqNXKKdakh1";
+let cuenta = null, movs = [], miId = null, transferir = null, esAdmin = false, cuentas = [];
 
 function ver(v){
-  for(const s of ["inicio","enviar","recibir"]) $(s).hidden = s!==v;
+  for(const s of ["inicio","enviar","recibir","admin"]) $(s).hidden = s!==v;
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("activo", b.dataset.v===v));
 }
 document.querySelectorAll("nav button").forEach(b=>b.onclick = ()=>{ aviso(""); ver(b.dataset.v); });
 
 function dibujar(){
   $("app").hidden = $("nav").hidden = !cuenta;
+  $("navAdmin").hidden = !(cuenta && esAdmin);
   if(!cuenta) return;
   $("saldo").textContent = mc(cuenta.saldo);
   $("numero").textContent = cuenta.codigo;
@@ -118,6 +132,23 @@ function dibujar(){
   });
   if(filas.length) $("movs").replaceChildren(...filas);
   else $("movs").textContent = "Todavía no hay movimientos";
+}
+
+function dibujarAdmin(){
+  const total = cuentas.reduce((t,c)=>t+c.saldo,0);
+  $("resumen").textContent = cuentas.length + " cuentas · " + mc(total);
+  const filas = cuentas.map(c=>{
+    const fila = document.createElement("div");
+    fila.className = "mov fila";
+    const nombre = document.createElement("span");
+    nombre.textContent = c.nombre + (c.id===miId ? " (tú)" : "");
+    const saldo = document.createElement("b");
+    saldo.textContent = mc(c.saldo);
+    fila.append(nombre, saldo);
+    return fila;
+  });
+  if(filas.length) $("lista").replaceChildren(...filas);
+  else $("lista").textContent = "Todavía no hay cuentas";
 }
 
 $("copiar").onclick = async ()=>{
@@ -164,7 +195,8 @@ async function conFirebase(){
 
   A.onAuthStateChanged(auth, async user=>{
     escuchas.forEach(f=>f()); escuchas = [];
-    cuenta = null; movs = []; miId = user?.uid || null;
+    cuenta = null; movs = []; cuentas = []; miId = user?.uid || null;
+    esAdmin = miId === ADMIN_UID;
     $("usuario").textContent = user?.displayName || "";
     $("login").textContent = user ? "Salir" : "Entrar con Google";
     $("form").reset(); aviso(""); ver("inicio"); dibujar();
@@ -188,6 +220,25 @@ async function conFirebase(){
           dibujar();
         }, error)
       ];
+
+      if(esAdmin){
+        escuchas.push(F.onSnapshot(F.query(F.collection(db,"cuentas"), F.orderBy("saldo","desc")), s=>{
+          cuentas = s.docs.map(d=>({id:d.id, ...d.data()}));
+          dibujarAdmin();
+        }, error));
+
+        $("formMint").onsubmit = async e=>{
+          e.preventDefault();
+          const n = Number($("montoMint").value);
+          if(!Number.isInteger(n) || n<1 || n>1000000) return aviso("Escribe un entero entre 1 y 1.000.000");
+          $("btnMint").disabled = true;
+          try{
+            await F.updateDoc(ref, {saldo:F.increment(n)});
+            e.target.reset(); aviso("Se generaron " + mc(n) + " ✅");
+          }catch(err){ aviso("No se pudo generar: " + (err.code || err.message)); }
+          finally{ $("btnMint").disabled = false; }
+        };
+      }
 
       transferir = async (codigo, monto, nota)=>{
         const dest = await F.getDoc(F.doc(db,"codigos",codigo));
